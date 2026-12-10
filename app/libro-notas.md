@@ -29,3 +29,18 @@
 **Qué cambié y por qué:** 
 - Usé `FormData` porque es la forma nativa y más robusta de recoger todos los campos con `name` de una vez, tal como lo haría el navegador al enviar.
 - Usé `selectProvincia.options[selectProvincia.selectedIndex].text` porque el PDF exige mostrar el nombre de la provincia, no su valor interno (ej: "Valencia" en vez de "valencia").
+
+## Paso 5: Ayudas mientras se escribe
+
+**Qué pedí:** Formateo automático de tarjeta (grupos de 4), barra automática en caducidad MM/AA, solo dígitos en móvil/CVV, contador de notas en tiempo real y botón de pagar desactivado hasta aceptar condiciones.
+
+**Qué generó:** Listeners de tipo `input` para la tarjeta, caducidad, CVV, móvil y notas. Un listener `change` para el checkbox de condiciones que alterna la propiedad `disabled` del botón de pagar.
+
+**Qué estaba mal o no entendía:** 
+- Al principio usaba el evento `keydown` para bloquear teclas, pero el PDF advierte que no detecta cuando el usuario pega texto con el ratón.
+- No sabía cómo agrupar los números de la tarjeta automáticamente.
+
+**Qué cambié y por qué:** 
+- Cambié a `input` porque cubre teclado, pegar y autocompletar.
+- Usé `replace(/\D/g, "")` para eliminar cualquier cosa que no sea dígito de forma inmediata.
+- Para la tarjeta, usé una RegExp con `replace(/(\d{4})(?=\d)/g, "$1 ")` que inserta un espacio cada 4 dígitos de forma elegante.

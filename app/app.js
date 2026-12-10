@@ -165,3 +165,63 @@ formularioPedido.addEventListener("submit", (e) => {
     location.reload();
   }
 });
+
+// Referencias a los campos de interacción
+const inputTarjeta = document.querySelector("#tarjeta");
+const inputCaducidad = document.querySelector("#caducidad");
+const inputCVV = document.querySelector("#cvv");
+const inputMovil = document.querySelector("#movil");
+const inputNotas = document.querySelector("#notas");
+const contadorNotas = document.querySelector("#contador-notas");
+const checkboxCondiciones = document.querySelector("#condiciones");
+const btnPagar = document.querySelector("#btn-pagar");
+
+// 1. TARJETA: Solo dígitos y agrupados de 4 en 4
+inputTarjeta.addEventListener("input", (e) => {
+  // Eliminamos todo lo que no sea dígito
+  let valor = e.target.value.replace(/\D/g, "");
+  // Limitamos a 16 dígitos
+  valor = valor.substring(0, 16);
+  // Agrupamos de 4 en 4 con espacios
+  e.target.value = valor.replace(/(\d{4})(?=\d)/g, "$1 ");
+});
+
+// 2. CADUCIDAD: Formato MM/AA automático
+inputCaducidad.addEventListener("input", (e) => {
+  let valor = e.target.value.replace(/\D/g, ""); // Solo dígitos
+  if (valor.length >= 2) {
+    // Insertamos la barra después del segundo dígito
+    valor = valor.substring(0, 2) + "/" + valor.substring(2, 4);
+  }
+  e.target.value = valor;
+});
+
+// 3. CVV y MÓVIL: Solo dígitos (el inputmode="numeric" en HTML ya ayuda en móviles)
+inputCVV.addEventListener("input", (e) => {
+  e.target.value = e.target.value.replace(/\D/g, "").substring(0, 3);
+});
+
+inputMovil.addEventListener("input", (e) => {
+  e.target.value = e.target.value.replace(/\D/g, "").substring(0, 9);
+});
+
+// 4. NOTAS: Contador de caracteres en tiempo real
+inputNotas.addEventListener("input", (e) => {
+  const longitud = e.target.value.length;
+  contadorNotas.textContent = `${longitud} / 200`;
+  
+  // Opcional: cambiar color si se acerca al límite
+  if (longitud >= 180) {
+    contadorNotas.style.color = "red";
+  } else {
+    contadorNotas.style.color = "inherit";
+  }
+});
+
+// 5. BOTÓN PAGAR: Habilitar/deshabilitar según el checkbox
+checkboxCondiciones.addEventListener("change", (e) => {
+  btnPagar.disabled = !e.target.checked;
+});
+
+// Inicializar el estado del botón al cargar la página
+btnPagar.disabled = !checkboxCondiciones.checked;
