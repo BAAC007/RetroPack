@@ -1,0 +1,167 @@
+// Array que guarda los productos del carrito
+// Cada objeto: { id, nombre, precio, cantidad }
+const carrito = [];
+
+// Referencias al DOM
+const catalogo = document.querySelector("#catalogo");
+const listaCarrito = document.querySelector("#lista-carrito");
+const contadorCarrito = document.querySelector("#contador-carrito");
+const totalCarrito = document.querySelector("#total-carrito");
+
+// 🔑 DELEGACIÓN: un solo listener en el padre (catálogo)
+// Así funciona incluso si añadimos productos dinámicamente después
+catalogo.addEventListener("click", (e) => {
+  // Buscamos si el clic fue en un botón "Añadir"
+  const boton = e.target.closest(".btn-anadir");
+  if (!boton) return; // Si no es el botón, salimos
+
+  // Subimos al<article> padre para leer los data-
+  const producto = boton.closest(".producto");
+  const id = producto.dataset.id;           // equivale a data-id
+  const precio = Number(producto.dataset.precio); // ¡Ojo! data- viene como texto
+  const nombre = producto.querySelector("h3").textContent;
+
+  // ¿Ya está en el carrito?
+  const existente = carrito.find((item) => item.id === id);
+
+  if (existente) {
+    existente.cantidad++;
+  } else {
+    carrito.push({ id, nombre, precio, cantidad: 1 });
+  }
+
+  actualizarContador();
+  pintarCarrito();
+});
+
+// Función para actualizar el contador de unidades
+function actualizarContador() {
+  const totalUnidades = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+  contadorCarrito.textContent = totalUnidades;
+}
+
+// Función que repinta el carrito completo
+function pintarCarrito() {
+  // Si está vacío, mostramos el mensaje
+  if (carrito.length === 0) {
+    listaCarrito.innerHTML = `<li id="mensaje-vacio">El carrito está vacío, ¡dale caña!</li>`;
+    totalCarrito.textContent = "0.00";
+    return;
+  }
+
+  // Generamos el HTML de cada línea
+  const lineas = carrito.map((item) => {
+    const subtotal = (item.precio * item.cantidad).toFixed(2);
+    return `
+      <li class="linea-carrito" data-id="${item.id}">
+        <span class="nombre">${item.nombre}</span>
+        <span class="precio-unitario">${item.precio.toFixed(2)} €</span>
+        <button class="btn-restar" data-accion="restar">−</button>
+        <span class="cantidad">${item.cantidad}</span>
+        <button class="btn-sumar" data-accion="sumar">+</button>
+        <span class="subtotal">${subtotal} €</span>
+        <button class="btn-eliminar" data-accion="eliminar">✕</button>
+      </li>
+    `;
+  }).join("");
+
+  listaCarrito.innerHTML = lineas;
+
+  // Calculamos el total
+  const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+  totalCarrito.textContent = total.toFixed(2);
+}
+
+// 🔑 DELEGACIÓN en la lista del carrito
+listaCarrito.addEventListener("click", (e) => {
+  const boton = e.target.closest("button");
+  if (!boton) return;
+
+  const linea = boton.closest(".linea-carrito");
+  const id = linea.dataset.id;
+  const accion = boton.dataset.accion;
+
+  const item = carrito.find((i) => i.id === id);
+  if (!item) return;
+
+  if (accion === "sumar") {
+    item.cantidad++;
+  } else if (accion === "restar") {
+    item.cantidad--;
+    if (item.cantidad === 0) {
+      eliminarDelCarrito(id);
+    }
+  } else if (accion === "eliminar") {
+    eliminarDelCarrito(id);
+  }
+
+  pintarCarrito();
+  actualizarContador();
+});
+
+// Función auxiliar para eliminar
+function eliminarDelCarrito(id) {
+  const indice = carrito.findIndex((i) => i.id === id);
+  if (indice !== -1) {
+    carrito.splice(indice, 1);
+  }
+}
+
+// Referencia al formulario
+const formularioPedido = document.querySelector("#formulario-pedido");
+
+// Escuchamos el envío del formulario (submit)
+formularioPedido.addEventListener("submit", (e) => {
+  // 1. Cancelar el comportamiento por defecto (recargar la página)
+  e.preventDefault();
+
+  // 2. Comprobar que el carrito no esté vacío (validación básica de lógica)
+  if (carrito.length === 0) {
+    alert("⚠️ Tu carrito está vacío. ¡Añade alguna joya retro primero!");
+    return;
+  }
+
+  // 3. Recoger todos los datos del formulario de golpe con FormData
+  const datos = new FormData(formularioPedido);
+
+  // Convertimos FormData a un objeto normal para manejarlo más fácil
+  const pedido = Object.fromEntries(datos);
+
+  // 4. Calcular gastos de envío
+  const tipoEnvio = pedido.envio; // "estandar" o "express"
+  const gastosEnvio = tipoEnvio === "express" ? 7.50 : 3.99;
+
+  // 5. Calcular total del carrito
+  const totalProductos = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+  const totalFinal = totalProductos + gastosEnvio;
+
+  // 6. Obtener el TEXTO de la provincia (no el value)
+  const selectProvincia = formularioPedido.elements.provincia;
+  const nombreProvincia = selectProvincia.options[selectProvincia.selectedIndex].text;
+
+  // 7. Generar el resumen del pedido
+  const resumen = `
+    🧾 RESUMEN DEL PEDIDO
+    👤 Cliente: ${pedido.nombre}
+    📍 Envío a: ${nombreProvincia} (${pedido.cp})
+    🚚 Tipo de envío: ${tipoEnvio.toUpperCase()} (${gastosEnvio.toFixed(2)} €)
+    💳 Pago con tarjeta terminada en: **** ${pedido.tarjeta.slice(-4)}
+    
+    🛒 Productos: ${carrito.length} línea(s)
+    💰 Total Productos: ${totalProductos.toFixed(2)} €
+    💰 TOTAL FINAL: ${totalFinal.toFixed(2)} €
+    
+    ¿Confirmas el pedido?
+  `;
+
+  // 8. Confirmación final (simulación de pago)
+  const confirmado = confirm(resumen);
+
+  if (confirmado) {
+    alert("✅ ¡Pedido confirmado! Tu envío va más rápido que Sonic en Green Hill Zone 🏃💨\nNúmero de pedido: #" + Math.floor(Math.random() * 100000));
+
+    // Aquí en el Paso 8 vaciaremos el carrito y el formulario, 
+    // pero por ahora solo recargamos para simular el fin del proceso
+    location.reload();
+  }
+});

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RetroGame Store - Mini Tienda JS</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="/app/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>👾 RetroGame Store</h1>
+    <p>Tu carrito: <span id="contador-carrito">0</span> productos</p>
+  </header>
+
+  <main>
+    <!-- SECCIÓN 1: CATÁLOGO -->
+    <section id="catalogo">
+      <h2>Catálogo de Joyas Retro</h2>
+      <!-- Cada producto tiene data-id y data-precio como pide el PDF -->
+      <article class="producto" data-id="nes-mario" data-precio="59.99">
+        <h3>Super Mario Bros. (NES)</h3>
+        <p class="precio">59.99 €</p>
+        <button class="btn-anadir">Añadir al carrito</button>
+      </article>
+
+      <article class="producto" data-id="n64-zelda" data-precio="89.50">
+        <h3>The Legend of Zelda: Ocarina of Time (N64)</h3>
+        <p class="precio">89.50 €</p>
+        <button class="btn-anadir">Añadir al carrito</button>
+      </article>
+
+      <article class="producto" data-id="gba-pokemon" data-precio="45.00">
+        <h3>Pokémon Rojo Fuego (GBA)</h3>
+        <p class="precio">45.00 €</p>
+        <button class="btn-anadir">Añadir al carrito</button>
+      </article>
+
+      <article class="producto" data-id="md-sonic" data-precio="35.00">
+        <h3>Sonic The Hedgehog (Mega Drive)</h3>
+        <p class="precio">35.00 €</p>
+        <button class="btn-anadir">Añadir al carrito</button>
+      </article>
+    </section>
+
+    <!-- SECCIÓN 2: CARRITO (Vacío al inicio) -->
+    <section id="carrito">
+      <h2>Tu Carrito</h2>
+      <ul id="lista-carrito">
+        <!-- Aquí se inyectarán las líneas con JS más adelante -->
+        <li id="mensaje-vacio">El carrito está vacío, ¡dale caña!</li>
+      </ul>
+      <p><strong>Total: <span id="total-carrito">0.00</span> €</strong></p>
+    </section>
+
+    <!-- SECCIÓN 3: CHECKOUT (Formulario de pedido) -->
+    <section id="checkout">
+      <h2>Finalizar Compra</h2>
+      <form id="formulario-pedido" novalidate>
+        <!-- Datos de envío -->
+        <fieldset>
+          <legend>Datos de Envío</legend>
+          
+          <label for="nombre">Nombre completo:</label>
+          <input type="text" id="nombre" name="nombre" required>
+
+          <label for="email">Email:</label>
+          <input type="email" id="email" name="email" required>
+
+          <label for="movil">Móvil:</label>
+          <input type="text" id="movil" name="movil" inputmode="numeric" maxlength="9" required>
+
+          <label for="dni">DNI:</label>
+          <input type="text" id="dni" name="dni" maxlength="9" required>
+
+          <label for="direccion">Dirección:</label>
+          <input type="text" id="direccion" name="direccion" required>
+
+          <label for="cp">Código Postal:</label>
+          <input type="text" id="cp" name="cp" inputmode="numeric" maxlength="5" required>
+
+          <label for="provincia">Provincia:</label>
+          <select id="provincia" name="provincia" required>
+            <option value="">-- Elige una provincia --</option> <!-- Primera opción vacía, como pide el PDF -->
+            <option value="valencia">Valencia</option>
+            <option value="madrid">Madrid</option>
+            <option value="barcelona">Barcelona</option>
+          </select>
+        </fieldset>
+
+        <!-- Tipo de envío -->
+        <fieldset>
+          <legend>Tipo de Envío</legend>
+          <label>
+            <input type="radio" name="envio" value="estandar" checked> Estándar (3.99 €)
+          </label>
+          <label>
+            <input type="radio" name="envio" value="express"> Express (7.50 €)
+          </label>
+        </fieldset>
+
+        <!-- Datos de pago -->
+        <fieldset>
+          <legend>Datos de Pago</legend>
+          
+          <label for="tarjeta">Número de tarjeta:</label>
+          <input type="text" id="tarjeta" name="tarjeta" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" required>
+
+          <label for="caducidad">Caducidad (MM/AA):</label>
+          <input type="text" id="caducidad" name="caducidad" maxlength="5" placeholder="MM/AA" required>
+
+          <label for="cvv">CVV:</label>
+          <input type="text" id="cvv" name="cvv" inputmode="numeric" maxlength="3" required>
+        </fieldset>
+
+        <!-- Notas y condiciones -->
+        <fieldset>
+          <legend>Extra</legend>
+          <label for="notas">Notas del pedido:</label>
+          <textarea id="notas" name="notas" maxlength="200" rows="3"></textarea>
+          <p id="contador-notas">0 / 200</p>
+
+          <label>
+            <input type="checkbox" id="condiciones" name="condiciones" required>
+            Acepto las condiciones de venta y la política de privacidad.
+          </label>
+        </fieldset>
+
+        <button type="submit" id="btn-pagar" disabled>Pagar Pedido</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
