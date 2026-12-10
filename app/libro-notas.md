@@ -44,3 +44,18 @@
 - Cambié a `input` porque cubre teclado, pegar y autocompletar.
 - Usé `replace(/\D/g, "")` para eliminar cualquier cosa que no sea dígito de forma inmediata.
 - Para la tarjeta, usé una RegExp con `replace(/(\d{4})(?=\d)/g, "$1 ")` que inserta un espacio cada 4 dígitos de forma elegante.
+
+## Paso 6: Validar antes de pagar
+
+**Qué pedí:** Una función `validar()` que devuelva un array de errores. Mostrar todos los errores a la vez junto a cada campo con una clase CSS. Foco en el primer campo incorrecto. Que los errores desaparezcan al corregir el campo.
+
+**Qué generó:** Función `validar(form)` que comprueba cada campo según su tipo (texto con `trim()`, select con `value === ""`, checkbox con `!checked`). Función `mostrarErrores(errores)` que crea elementos `<span>` con la clase `.mensaje-error` junto a cada campo. Listeners de `input` y `change` para limpiar errores al corregir.
+
+**Qué estaba mal o no entendía:**
+- Al principio intentaba validar campo por campo con `if` anidados y mostrar alertas, pero el PDF dice que hay que mostrar todos los errores a la vez.
+- No sabía cómo insertar un mensaje justo después de un campo sin modificar el HTML.
+
+**Qué cambié y por qué:**
+- Usé un array de errores `{ campo, msg }` para poder recorrerlos con `forEach` y mostrarlos todos de golpe.
+- Usé `campo.parentNode.insertBefore(mensaje, campo.nextSibling)` para insertar el mensaje dinámicamente sin tocar el HTML.
+- Añadí listeners de `input` en campos de texto y `change` en select/checkbox para limpiar errores en tiempo real.

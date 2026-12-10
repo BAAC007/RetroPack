@@ -110,21 +110,23 @@ function eliminarDelCarrito(id) {
 // Referencia al formulario
 const formularioPedido = document.querySelector("#formulario-pedido");
 
-// Escuchamos el envío del formulario (submit)
 formularioPedido.addEventListener("submit", (e) => {
-  // 1. Cancelar el comportamiento por defecto (recargar la página)
   e.preventDefault();
 
-  // 2. Comprobar que el carrito no esté vacío (validación básica de lógica)
-  if (carrito.length === 0) {
-    alert("⚠️ Tu carrito está vacío. ¡Añade alguna joya retro primero!");
+  // Validamos todo el formulario
+  const errores = validar(formularioPedido);
+
+  // Si hay errores, los mostramos y paramos aquí
+  if (errores.length > 0) {
+    mostrarErrores(errores);
     return;
   }
 
+  // Si no hay errores, limpiamos cualquier error residual y continuamos
+  limpiarErrores();
+
   // 3. Recoger todos los datos del formulario de golpe con FormData
   const datos = new FormData(formularioPedido);
-
-  // Convertimos FormData a un objeto normal para manejarlo más fácil
   const pedido = Object.fromEntries(datos);
 
   // 4. Calcular gastos de envío
@@ -209,7 +211,7 @@ inputMovil.addEventListener("input", (e) => {
 inputNotas.addEventListener("input", (e) => {
   const longitud = e.target.value.length;
   contadorNotas.textContent = `${longitud} / 200`;
-  
+
   // Opcional: cambiar color si se acerca al límite
   if (longitud >= 180) {
     contadorNotas.style.color = "red";
@@ -225,3 +227,137 @@ checkboxCondiciones.addEventListener("change", (e) => {
 
 // Inicializar el estado del botón al cargar la página
 btnPagar.disabled = !checkboxCondiciones.checked;
+
+// ============================================
+// PASO 6: VALIDACIÓN ANTES DE PAGAR
+// ============================================
+
+// Función que valida todo el formulario y devuelve un array de errores
+function validar(form) {
+  const errores = [];
+  const { nombre, email, movil, dni, direccion, cp, provincia, condiciones, tarjeta, caducidad, cvv } = form.elements;
+
+  // Validación de texto: obligatorio y no solo espacios
+  if (nombre.value.trim() === "") {
+    errores.push({ campo: "nombre", msg: "El nombre es obligatorio" });
+  }
+
+  if (email.value.trim() === "") {
+    errores.push({ campo: "email", msg: "El email es obligatorio" });
+  }
+
+  if (movil.value.trim() === "") {
+    errores.push({ campo: "movil", msg: "El móvil es obligatorio" });
+  }
+
+  if (dni.value.trim() === "") {
+    errores.push({ campo: "dni", msg: "El DNI es obligatorio" });
+  }
+
+  if (direccion.value.trim() === "") {
+    errores.push({ campo: "direccion", msg: "La dirección es obligatoria" });
+  }
+
+  if (cp.value.trim() === "") {
+    errores.push({ campo: "cp", msg: "El código postal es obligatorio" });
+  }
+
+  // Validación de select: debe elegir una opción (value !== "")
+  if (provincia.value === "") {
+    errores.push({ campo: "provincia", msg: "Elige una provincia" });
+  }
+
+  // Validación de datos de pago
+  if (tarjeta.value.trim() === "") {
+    errores.push({ campo: "tarjeta", msg: "La tarjeta es obligatoria" });
+  }
+
+  if (caducidad.value.trim() === "") {
+    errores.push({ campo: "caducidad", msg: "La caducidad es obligatoria" });
+  }
+
+  if (cvv.value.trim() === "") {
+    errores.push({ campo: "cvv", msg: "El CVV es obligatorio" });
+  }
+
+  // Validación de checkbox: debe estar marcado
+  if (!condiciones.checked) {
+    errores.push({ campo: "condiciones", msg: "Debes aceptar las condiciones" });
+  }
+
+  // Validación especial: carrito vacío
+  if (carrito.length === 0) {
+    errores.push({ campo: "carrito", msg: "El carrito está vacío" });
+  }
+
+  return errores;
+}
+
+// Función que muestra los errores junto a cada campo
+function mostrarErrores(errores) {
+  // Primero limpiamos errores anteriores
+  limpiarErrores();
+
+  let primerCampoConError = null;
+
+  errores.forEach((error) => {
+    const campo = document.querySelector(`#${error.campo}`);
+    if (!campo) return;
+
+    // Marcamos el campo con la clase CSS "error"
+    campo.classList.add("error");
+
+    // Creamos el mensaje de error junto al campo
+    const mensaje = document.createElement("span");
+    mensaje.className = "mensaje-error";
+    mensaje.textContent = error.msg;
+
+    // Insertamos el mensaje justo después del campo
+    campo.parentNode.insertBefore(mensaje, campo.nextSibling);
+
+    // Guardamos el primer campo con error para poner el foco
+    if (!primerCampoConError) {
+      primerCampoConError = campo;
+    }
+  });
+
+  // Ponemos el foco en el primer campo incorrecto
+  if (primerCampoConError) {
+    primerCampoConError.focus();
+  }
+}
+
+// Función que limpia todos los errores
+function limpiarErrores() {
+  // Quitamos la clase "error" de todos los campos
+  document.querySelectorAll(".error").forEach((campo) => {
+    campo.classList.remove("error");
+  });
+
+  // Eliminamos todos los mensajes de error
+  document.querySelectorAll(".mensaje-error").forEach((msg) => {
+    msg.remove();
+  });
+}
+
+// Función que limpia el error de un campo específico
+function limpiarErrorCampo(campo) {
+  campo.classList.remove("error");
+  const mensaje = campo.parentNode.querySelector(".mensaje-error");
+  if (mensaje) {
+    mensaje.remove();
+  }
+}
+
+// Listeners para limpiar errores al escribir o cambiar
+const camposFormulario = formularioPedido.querySelectorAll("input, select, textarea");
+camposFormulario.forEach((campo) => {
+  // En campos de texto, limpiamos al escribir
+  if (campo.type === "text" || campo.type === "email" || campo.tagName === "TEXTAREA") {
+    campo.addEventListener("input", () => limpiarErrorCampo(campo));
+  }
+  // En select, checkbox y radio, limpiamos al cambiar
+  else {
+    campo.addEventListener("change", () => limpiarErrorCampo(campo));
+  }
+});
