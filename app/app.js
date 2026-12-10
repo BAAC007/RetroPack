@@ -237,21 +237,31 @@ function validar(form) {
   const errores = [];
   const { nombre, email, movil, dni, direccion, cp, provincia, condiciones, tarjeta, caducidad, cvv } = form.elements;
 
-  // Validación de texto: obligatorio y no solo espacios
+  // Validación de texto: obligatorio y formato
   if (nombre.value.trim() === "") {
     errores.push({ campo: "nombre", msg: "El nombre es obligatorio" });
+  } else if (!patrones.nombre.test(nombre.value.trim())) {
+    errores.push({ campo: "nombre", msg: "Solo letras, tildes, ñ y espacios" });
   }
 
   if (email.value.trim() === "") {
     errores.push({ campo: "email", msg: "El email es obligatorio" });
+  } else if (!patrones.email.test(email.value.trim())) {
+    errores.push({ campo: "email", msg: "Formato de email incorrecto" });
   }
 
   if (movil.value.trim() === "") {
     errores.push({ campo: "movil", msg: "El móvil es obligatorio" });
+  } else if (!patrones.movil.test(movil.value.trim())) {
+    errores.push({ campo: "movil", msg: "Debe empezar por 6 o 7 y tener 9 dígitos" });
   }
 
   if (dni.value.trim() === "") {
     errores.push({ campo: "dni", msg: "El DNI es obligatorio" });
+  } else if (!patrones.dni.test(dni.value.trim())) {
+    errores.push({ campo: "dni", msg: "Formato: 8 dígitos + letra" });
+  } else if (!validarDNI(dni.value.trim())) {
+    errores.push({ campo: "dni", msg: "La letra del DNI no es correcta" });
   }
 
   if (direccion.value.trim() === "") {
@@ -260,9 +270,11 @@ function validar(form) {
 
   if (cp.value.trim() === "") {
     errores.push({ campo: "cp", msg: "El código postal es obligatorio" });
+  } else if (!patrones.cp.test(cp.value.trim())) {
+    errores.push({ campo: "cp", msg: "Debe tener 5 dígitos" });
   }
 
-  // Validación de select: debe elegir una opción (value !== "")
+  // Validación de select
   if (provincia.value === "") {
     errores.push({ campo: "provincia", msg: "Elige una provincia" });
   }
@@ -270,17 +282,25 @@ function validar(form) {
   // Validación de datos de pago
   if (tarjeta.value.trim() === "") {
     errores.push({ campo: "tarjeta", msg: "La tarjeta es obligatoria" });
+  } else if (!validarTarjeta(tarjeta.value.trim())) {
+    errores.push({ campo: "tarjeta", msg: "Debe tener 16 dígitos" });
   }
 
   if (caducidad.value.trim() === "") {
     errores.push({ campo: "caducidad", msg: "La caducidad es obligatoria" });
+  } else if (!patrones.caducidad.test(caducidad.value.trim())) {
+    errores.push({ campo: "caducidad", msg: "Formato MM/AA incorrecto" });
+  } else if (!validarCaducidad(caducidad.value.trim())) {
+    errores.push({ campo: "caducidad", msg: "La tarjeta está caducada" });
   }
 
   if (cvv.value.trim() === "") {
     errores.push({ campo: "cvv", msg: "El CVV es obligatorio" });
+  } else if (!patrones.cvv.test(cvv.value.trim())) {
+    errores.push({ campo: "cvv", msg: "Debe tener 3 dígitos" });
   }
 
-  // Validación de checkbox: debe estar marcado
+  // Validación de checkbox
   if (!condiciones.checked) {
     errores.push({ campo: "condiciones", msg: "Debes aceptar las condiciones" });
   }
@@ -361,3 +381,51 @@ camposFormulario.forEach((campo) => {
     campo.addEventListener("change", () => limpiarErrorCampo(campo));
   }
 });
+
+// ============================================
+// PASO 7: EXPRESIONES REGULARES
+// ============================================
+
+// Patrones de validación
+const patrones = {
+  nombre: /^[a-záéíóúüñ\s]+$/i,
+  email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+  movil: /^[67]\d{8}$/,
+  cp: /^\d{5}$/,
+  dni: /^\d{8}[A-Z]$/i,
+  tarjeta: /^\d{4}\s?\d{4}\s?\d{4}\s?\d{4}$/,
+  caducidad: /^(0[1-9]|1[0-2])\/\d{2}$/,
+  cvv: /^\d{3}$/
+};
+
+// Tabla de letras del DNI
+const letrasDNI = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+// Función que valida el DNI completo (número + letra)
+function validarDNI(dni) {
+  const numeros = dni.substring(0, 8);
+  const letra = dni.substring(8).toUpperCase();
+  const letraCalculada = letrasDNI[numeros % 23];
+  return letra === letraCalculada;
+}
+
+// Función que valida la caducidad (mes/año y no vencida)
+function validarCaducidad(caducidad) {
+  const [mes, anio] = caducidad.split("/").map(Number);
+  const ahora = new Date();
+  const mesActual = ahora.getMonth() + 1; // getMonth() devuelve 0-11
+  const anioActual = ahora.getFullYear() % 100; // últimos 2 dígitos
+  
+  // Si el año es menor, está vencida
+  if (anio < anioActual) return false;
+  // Si es el mismo año pero el mes es menor o igual, está vencida
+  if (anio === anioActual && mes <= mesActual) return false;
+  
+  return true;
+}
+
+// Función que valida la tarjeta (16 dígitos sin espacios)
+function validarTarjeta(tarjeta) {
+  const sinEspacios = tarjeta.replace(/\s/g, "");
+  return /^\d{16}$/.test(sinEspacios);
+}

@@ -59,3 +59,20 @@
 - Usé un array de errores `{ campo, msg }` para poder recorrerlos con `forEach` y mostrarlos todos de golpe.
 - Usé `campo.parentNode.insertBefore(mensaje, campo.nextSibling)` para insertar el mensaje dinámicamente sin tocar el HTML.
 - Añadí listeners de `input` en campos de texto y `change` en select/checkbox para limpiar errores en tiempo real.
+
+## Paso 7: Formatos con expresiones regulares
+
+**Qué pedí:** Patrones RegExp para validar email, móvil español, CP, DNI (con letra), tarjeta (16 dígitos), caducidad (MM/AA no vencida) y nombre (letras con tildes y ñ). Tabla de casos válidos e inválidos.
+
+**Qué generó:** Objeto `patrones` con las expresiones regulares. Funciones `validarDNI()` que calcula la letra con `% 23`, `validarCaducidad()` que compara mes/año con la fecha actual, y `validarTarjeta()` que elimina espacios antes de contar dígitos. Modificación de `validar()` para usar `test()` y mostrar errores específicos de formato.
+
+**Qué estaba mal o no entendía:**
+- Al principio usaba `match()` en vez de `test()`, pero `test()` es más simple para validar (devuelve true/false).
+- No sabía cómo validar la letra del DNI: hay que calcular el resto de dividir el número entre 23 y buscar la letra en la tabla "TRWAGMYFPDXBNJZSQVHLCKE".
+- No entendía cómo comprobar si la caducidad estaba vencida: hay que comparar mes y año con `new Date()`.
+
+**Qué cambié y por qué:**
+- Usé `test()` porque solo necesito saber si el formato es válido, no extraer la coincidencia.
+- Creé funciones separadas para DNI, caducidad y tarjeta porque requieren lógica adicional más allá de la RegExp.
+- Para la tarjeta, uso `replace(/\s/g, "")` para eliminar espacios antes de contar los 16 dígitos.
+- Para la caducidad, comparo `anio < anioActual` o `anio === anioActual && mes <= mesActual` para detectar si está vencida.
