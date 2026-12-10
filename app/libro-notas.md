@@ -93,3 +93,18 @@
 - Llamé a `guardarCarrito()` al final de cada función que modifica el array (añadir, sumar, restar, eliminar) para mantenerlo siempre actualizado.
 - Usé `carrito.length = 0` en vez de `carrito = []` para vaciar el array existente sin perder la referencia.
 - No guardé los datos de la tarjeta en localStorage por seguridad: solo el carrito con productos, cantidades y precios.
+
+## Paso extra: Estilos CSS con temática retro-arcade
+
+**Qué pedí:** Un CSS completo con paleta synthwave (oscuro + neones) que encaje con la temática de videojuegos retro. Variables CSS, grid para el catálogo, efectos glow en hover, responsive y scrollbar personalizado para Firefox.
+
+**Qué generó:** Archivo `css/style.css` con 11 secciones: variables, reset, header, catálogo, botones, carrito, formulario, errores, confirmación, responsive y scrollbar. Uso de `radial-gradient` para el fondo y `box-shadow` para los efectos neón.
+
+**Qué estaba mal o no entendía:**
+- Al principio ponía los colores directamente en cada selector, lo que hacía difícil cambiar la paleta.
+- No sabía cómo hacer que un elemento "brillara" al pasar el ratón.
+
+**Qué cambié y por qué:**
+- Usé variables CSS (`--color-primario`, etc.) para tener toda la paleta centralizada. Si quiero cambiar el rojo por otro, solo toco una línea.
+- Usé `box-shadow` con colores semitransparentes para crear el efecto glow neón sin necesidad de imágenes.
+- Moví el CSS a una carpeta `css/` para seguir la convención de separar estilos del HTML.

@@ -1,0 +1,461 @@
+/* ============================================
+   RETROGAME STORE - ESTILO ARCADE/SYNTHWAVE
+   ============================================ */
+
+/* 1. VARIABLES Y RESET */
+:root {
+  --color-fondo: #0f0f1e;
+  --color-fondo-claro: #1a1a2e;
+  --color-fondo-card: #16213e;
+  --color-primario: #e94560;       /* Rojo neón */
+  --color-secundario: #0f3460;     /* Azul oscuro */
+  --color-acento: #00fff5;         /* Cian neón */
+  --color-exito: #00ff88;          /* Verde neón */
+  --color-error: #ff3860;
+  --color-texto: #eaeaea;
+  --color-texto-suave: #a0a0b0;
+  --color-borde: #2a2a4a;
+  --sombra-neon: 0 0 10px rgba(233, 69, 96, 0.5);
+  --sombra-cyan: 0 0 10px rgba(0, 255, 245, 0.4);
+  --radio: 8px;
+  --transicion: all 0.25s ease;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  line-height: 1.6;
+  min-height: 100vh;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(0, 255, 245, 0.08) 0%, transparent 50%);
+}
+
+/* 2. HEADER */
+header {
+  background: var(--color-fondo-claro);
+  padding: 25px 20px;
+  text-align: center;
+  border-bottom: 2px solid var(--color-primario);
+  box-shadow: 0 4px 20px rgba(233, 69, 96, 0.2);
+}
+
+header h1 {
+  font-size: 2.5em;
+  color: var(--color-primario);
+  text-shadow: 0 0 15px rgba(233, 69, 96, 0.6);
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: var(--color-acento);
+  font-size: 1.1em;
+}
+
+#contador-carrito {
+  color: var(--color-exito);
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+/* 3. MAIN Y SECCIONES */
+main {
+  max-width: 1200px;
+  margin: 30px auto;
+  padding: 0 20px;
+  display: grid;
+  gap: 30px;
+}
+
+section {
+  background: var(--color-fondo-claro);
+  padding: 25px;
+  border-radius: var(--radio);
+  border: 1px solid var(--color-borde);
+}
+
+section h2 {
+  color: var(--color-acento);
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--color-borde);
+  font-size: 1.6em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* 4. CATÁLOGO - GRID DE PRODUCTOS */
+#catalogo {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+#catalogo h2 {
+  grid-column: 1 / -1;
+}
+
+.producto {
+  background: var(--color-fondo-card);
+  border: 2px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 20px;
+  transition: var(--transicion);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.producto:hover {
+  border-color: var(--color-primario);
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-neon);
+}
+
+.producto h3 {
+  color: var(--color-texto);
+  font-size: 1.15em;
+  margin-bottom: 10px;
+  min-height: 50px;
+}
+
+.producto .precio {
+  color: var(--color-exito);
+  font-size: 1.4em;
+  font-weight: bold;
+  margin: 10px 0 15px;
+  text-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
+}
+
+/* 5. BOTONES */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radio);
+  transition: var(--transicion);
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.btn-anadir {
+  background: var(--color-primario);
+  color: white;
+  padding: 10px 15px;
+  font-size: 0.9em;
+  box-shadow: 0 2px 8px rgba(233, 69, 96, 0.3);
+}
+
+.btn-anadir:hover {
+  background: #ff5577;
+  box-shadow: var(--sombra-neon);
+  transform: scale(1.03);
+}
+
+.btn-sumar, .btn-restar {
+  background: var(--color-secundario);
+  color: var(--color-acento);
+  width: 32px;
+  height: 32px;
+  font-size: 1.2em;
+  border: 1px solid var(--color-acento);
+}
+
+.btn-sumar:hover, .btn-restar:hover {
+  background: var(--color-acento);
+  color: var(--color-fondo);
+}
+
+.btn-eliminar {
+  background: transparent;
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+  padding: 5px 10px;
+  font-size: 0.9em;
+}
+
+.btn-eliminar:hover {
+  background: var(--color-error);
+  color: white;
+}
+
+#btn-pagar {
+  background: var(--color-exito);
+  color: var(--color-fondo);
+  padding: 15px 30px;
+  font-size: 1.1em;
+  width: 100%;
+  margin-top: 20px;
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+}
+
+#btn-pagar:hover:not(:disabled) {
+  background: #33ffaa;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.6);
+  transform: scale(1.02);
+}
+
+#btn-pagar:disabled {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* 6. CARRITO */
+#lista-carrito {
+  list-style: none;
+  margin-bottom: 15px;
+}
+
+#mensaje-vacio {
+  text-align: center;
+  padding: 30px;
+  color: var(--color-texto-suave);
+  font-style: italic;
+  background: var(--color-fondo-card);
+  border-radius: var(--radio);
+  border: 1px dashed var(--color-borde);
+}
+
+.linea-carrito {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto auto auto 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-borde);
+  transition: var(--transicion);
+}
+
+.linea-carrito:hover {
+  background: var(--color-fondo-card);
+}
+
+.linea-carrito .nombre {
+  font-weight: 500;
+}
+
+.linea-carrito .precio-unitario {
+  color: var(--color-texto-suave);
+  font-size: 0.9em;
+}
+
+.linea-carrito .cantidad {
+  text-align: center;
+  font-weight: bold;
+  color: var(--color-acento);
+  min-width: 30px;
+}
+
+.linea-carrito .subtotal {
+  text-align: right;
+  color: var(--color-exito);
+  font-weight: bold;
+}
+
+#total-carrito {
+  color: var(--color-exito);
+  font-size: 1.8em;
+  text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+}
+
+/* 7. FORMULARIO DE CHECKOUT */
+fieldset {
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  padding: 20px;
+  margin-bottom: 20px;
+  background: var(--color-fondo-card);
+}
+
+legend {
+  color: var(--color-primario);
+  font-weight: bold;
+  padding: 0 10px;
+  font-size: 1.1em;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+label {
+  display: block;
+  margin-top: 12px;
+  margin-bottom: 5px;
+  color: var(--color-texto-suave);
+  font-size: 0.95em;
+}
+
+input[type="text"],
+input[type="email"],
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--color-fondo);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  font-family: inherit;
+  font-size: 1em;
+  transition: var(--transicion);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-acento);
+  box-shadow: var(--sombra-cyan);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  margin-right: 8px;
+  accent-color: var(--color-primario);
+  transform: scale(1.2);
+}
+
+#contador-notas {
+  text-align: right;
+  color: var(--color-texto-suave);
+  font-size: 0.85em;
+  margin-top: 5px;
+}
+
+/* 8. MENSAJES DE ERROR */
+.error {
+  border: 2px solid var(--color-error) !important;
+  background-color: rgba(255, 56, 96, 0.1);
+  box-shadow: 0 0 8px rgba(255, 56, 96, 0.3);
+}
+
+.mensaje-error {
+  display: block;
+  color: var(--color-error);
+  font-size: 0.85em;
+  margin-top: 5px;
+  font-weight: bold;
+  padding-left: 5px;
+  border-left: 3px solid var(--color-error);
+}
+
+/* 9. PANTALLA DE CONFIRMACIÓN */
+#confirmacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: 20px;
+}
+
+.caja-confirmacion {
+  background: var(--color-fondo-claro);
+  border: 2px solid var(--color-exito);
+  border-radius: 12px;
+  padding: 40px;
+  box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+  text-align: center;
+  max-width: 500px;
+  animation: aparecer 0.5s ease;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.caja-confirmacion h2 {
+  color: var(--color-exito);
+  font-size: 2em;
+  margin-bottom: 20px;
+  text-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+  border: none;
+}
+
+.numero-pedido {
+  font-size: 1.3em;
+  margin: 20px 0;
+  padding: 15px;
+  background: var(--color-fondo-card);
+  border-radius: var(--radio);
+  border: 1px dashed var(--color-acento);
+}
+
+.numero-pedido strong {
+  color: var(--color-acento);
+  font-size: 1.2em;
+}
+
+.mensaje-final,
+.mensaje-email {
+  margin: 15px 0;
+  color: var(--color-texto-suave);
+}
+
+.btn-volver {
+  background: var(--color-primario);
+  color: white;
+  padding: 12px 30px;
+  font-size: 1em;
+  margin-top: 20px;
+}
+
+.btn-volver:hover {
+  background: #ff5577;
+  box-shadow: var(--sombra-neon);
+}
+
+/* 10. RESPONSIVE */
+@media (max-width: 768px) {
+  header h1 {
+    font-size: 1.8em;
+  }
+
+  .linea-carrito {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .linea-carrito .nombre {
+    grid-column: 1 / -1;
+  }
+
+  .linea-carrito .precio-unitario,
+  .linea-carrito .cantidad,
+  .linea-carrito .subtotal {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  fieldset {
+    padding: 15px;
+  }
+}
+
+/* 11. SCROLLBAR PERSONALIZADO (solo Firefox) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primario) var(--color-fondo-claro);
+}
