@@ -76,3 +76,20 @@
 - Creé funciones separadas para DNI, caducidad y tarjeta porque requieren lógica adicional más allá de la RegExp.
 - Para la tarjeta, uso `replace(/\s/g, "")` para eliminar espacios antes de contar los 16 dígitos.
 - Para la caducidad, comparo `anio < anioActual` o `anio === anioActual && mes <= mesActual` para detectar si está vencida.
+
+## Paso 8: Toques finales
+
+**Qué pedí:** Guardar el carrito en localStorage y recuperarlo al cargar. Pantalla de confirmación tras pagar con número de pedido. README documentando el proyecto.
+
+**Qué generó:** Funciones `guardarCarrito()` y `cargarCarrito()` usando `JSON.stringify()` y `JSON.parse()`. Modificación del listener de submit para ocultar el main y mostrar una pantalla de confirmación dinámica. Vaciado del carrito con `carrito.length = 0` y eliminación de localStorage con `removeItem()`. README.md con descripción, características, estructura y casos de prueba.
+
+**Qué estaba mal o no entendía:**
+- Al principio intentaba guardar el carrito directamente en localStorage, pero solo acepta strings, no arrays.
+- No sabía cómo vaciar un array completamente: `carrito = []` crea uno nuevo, pero `carrito.length = 0` vacía el existente manteniendo la referencia.
+- No entendía por qué los datos de la tarjeta no debían guardarse en localStorage (seguridad).
+
+**Qué cambié y por qué:**
+- Usé `JSON.stringify()` para convertir el array a string antes de guardarlo, y `JSON.parse()` para convertirlo de vuelta al cargar.
+- Llamé a `guardarCarrito()` al final de cada función que modifica el array (añadir, sumar, restar, eliminar) para mantenerlo siempre actualizado.
+- Usé `carrito.length = 0` en vez de `carrito = []` para vaciar el array existente sin perder la referencia.
+- No guardé los datos de la tarjeta en localStorage por seguridad: solo el carrito con productos, cantidades y precios.

@@ -32,6 +32,7 @@ catalogo.addEventListener("click", (e) => {
 
   actualizarContador();
   pintarCarrito();
+  guardarCarrito();
 });
 
 // Función para actualizar el contador de unidades
@@ -97,6 +98,7 @@ listaCarrito.addEventListener("click", (e) => {
 
   pintarCarrito();
   actualizarContador();
+  guardarCarrito();
 });
 
 // Función auxiliar para eliminar
@@ -160,11 +162,39 @@ formularioPedido.addEventListener("submit", (e) => {
   const confirmado = confirm(resumen);
 
   if (confirmado) {
-    alert("✅ ¡Pedido confirmado! Tu envío va más rápido que Sonic en Green Hill Zone 🏃💨\nNúmero de pedido: #" + Math.floor(Math.random() * 100000));
+    // Generamos un número de pedido aleatorio
+    const numeroPedido = Math.floor(Math.random() * 100000);
 
-    // Aquí en el Paso 8 vaciaremos el carrito y el formulario, 
-    // pero por ahora solo recargamos para simular el fin del proceso
-    location.reload();
+    // Ocultamos el contenido principal
+    document.querySelector("main").style.display = "none";
+    document.querySelector("header").style.display = "none";
+
+    // Creamos la pantalla de confirmación
+    const pantallaConfirmacion = document.createElement("div");
+    pantallaConfirmacion.id = "confirmacion";
+    pantallaConfirmacion.innerHTML = `
+    <div class="caja-confirmacion">
+      <h2>✅ ¡Pedido Confirmado!</h2>
+      <p class="numero-pedido">Número de pedido: <strong>#${numeroPedido}</strong></p>
+      <p class="mensaje-final">
+        Tu envío va más rápido que Sonic en Green Hill Zone 🏃💨
+      </p>
+      <p class="mensaje-email">
+        Te hemos enviado un email a <strong>${pedido.email}</strong> con los detalles.
+      </p>
+      <button id="btn-volver" class="btn-volver">Volver a la tienda</button>
+    </div>
+  `;
+    document.body.appendChild(pantallaConfirmacion);
+
+    // Vaciamos el carrito y lo eliminamos de localStorage
+    carrito.length = 0;
+    localStorage.removeItem("carritoRetro");
+
+    // Listener para volver a la tienda
+    document.querySelector("#btn-volver").addEventListener("click", () => {
+      location.reload();
+    });
   }
 });
 
@@ -415,12 +445,12 @@ function validarCaducidad(caducidad) {
   const ahora = new Date();
   const mesActual = ahora.getMonth() + 1; // getMonth() devuelve 0-11
   const anioActual = ahora.getFullYear() % 100; // últimos 2 dígitos
-  
+
   // Si el año es menor, está vencida
   if (anio < anioActual) return false;
   // Si es el mismo año pero el mes es menor o igual, está vencida
   if (anio === anioActual && mes <= mesActual) return false;
-  
+
   return true;
 }
 
@@ -429,3 +459,34 @@ function validarTarjeta(tarjeta) {
   const sinEspacios = tarjeta.replace(/\s/g, "");
   return /^\d{16}$/.test(sinEspacios);
 }
+
+// ============================================
+// PASO 8: TOQUES FINALES
+// ============================================
+
+// 1. PERSISTENCIA DEL CARRITO CON LOCALSTORAGE
+
+// Función para guardar el carrito en localStorage
+function guardarCarrito() {
+  localStorage.setItem("carritoRetro", JSON.stringify(carrito));
+}
+
+// Función para recuperar el carrito al cargar la página
+function cargarCarrito() {
+  const datosGuardados = localStorage.getItem("carritoRetro");
+  if (datosGuardados) {
+    const carritoRecuperado = JSON.parse(datosGuardados);
+    // Añadimos cada producto al array usando el mismo método que en el Paso 2
+    carritoRecuperado.forEach((item) => {
+      carrito.push(item);
+    });
+    pintarCarrito();
+    actualizarContador();
+  }
+}
+
+// Cargamos el carrito al iniciar la página
+cargarCarrito();
+
+// Modificamos las funciones existentes para guardar el carrito tras cada cambio
+// (añadimos guardarCarrito() al final de las funciones que modifican el carrito)
